@@ -1,0 +1,36 @@
+# ─────────────────────────────────────────────────────────────
+# PHASE 2 (Variante B, Alternative): Über Home Assistant
+# Der ESP32 spricht mit Home Assistant (native API). Home Assistant
+# reicht die Lampen per "HomeKit Bridge" an Apple Home weiter.
+# Nur nötig, wenn Variante A nicht läuft oder du ohnehin Home
+# Assistant nutzt. Anleitung: README, Abschnitt "Variante B".
+# ─────────────────────────────────────────────────────────────
+
+substitutions:
+  name: lampen-funk
+  friendly_name: "Lampen Funk"
+  dump_protokolle: rc_switch
+
+  # ↓↓↓ HIER deine gelernten Werte aus Phase 1 eintragen ↓↓↓
+  rc_protokoll: "1"
+  wiederholungen: "10"
+  lampe_1_name: "Wohnzimmerlampe"
+  lampe_1_code_an:  "000000000000000000000001"   # PLATZHALTER
+  lampe_1_code_aus: "000000000000000000000010"   # PLATZHALTER
+  lampe_2_name: "Stehlampe"
+  lampe_2_code_an:  "000000000000000000000100"   # PLATZHALTER
+  lampe_2_code_aus: "000000000000000000001000"   # PLATZHALTER
+  # ↑↑↑ ─────────────────────────────────────────────── ↑↑↑
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+packages:
+  basis: !include common/basis.yaml
+  funk: !include common/funk.yaml
+  lampen: !include common/lampen.yaml
+
+api:
+  encryption:
+    key: !secret api_encryption_key

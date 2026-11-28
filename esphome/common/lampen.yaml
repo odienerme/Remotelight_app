@@ -1,0 +1,70 @@
+# Die Lampen als schaltbare Lichter.
+# Die eigentlichen Funkcodes stehen oben in der jeweiligen Haupt-
+# konfiguration unter "substitutions:" (lampe_1_code_an usw.).
+#
+# Funktionsweise: Jede Lampe ist ein "binary light". Schaltet man sie
+# ein, sendet der ESP32 den AN-Code, schaltet man sie aus, den AUS-Code.
+#
+# Hat deine Fernbedienung nur EINE Taste zum Umschalten (Toggle) statt
+# getrennter AN/AUS-Tasten, trage für AN und AUS denselben Code ein.
+# Dann kann der angezeigte Zustand aber auseinanderlaufen, wenn jemand
+# zusätzlich die echte Fernbedienung benutzt.
+
+output:
+  - platform: template
+    id: lampe_1_ausgang
+    type: binary
+    write_action:
+      - if:
+          condition:
+            lambda: return state;
+          then:
+            - remote_transmitter.transmit_rc_switch_raw:
+                code: "${lampe_1_code_an}"
+                protocol: ${rc_protokoll}
+                repeat:
+                  times: ${wiederholungen}
+                  wait_time: 0s
+          else:
+            - remote_transmitter.transmit_rc_switch_raw:
+                code: "${lampe_1_code_aus}"
+                protocol: ${rc_protokoll}
+                repeat:
+                  times: ${wiederholungen}
+                  wait_time: 0s
+
+  - platform: template
+    id: lampe_2_ausgang
+    type: binary
+    write_action:
+      - if:
+          condition:
+            lambda: return state;
+          then:
+            - remote_transmitter.transmit_rc_switch_raw:
+                code: "${lampe_2_code_an}"
+                protocol: ${rc_protokoll}
+                repeat:
+                  times: ${wiederholungen}
+                  wait_time: 0s
+          else:
+            - remote_transmitter.transmit_rc_switch_raw:
+                code: "${lampe_2_code_aus}"
+                protocol: ${rc_protokoll}
+                repeat:
+                  times: ${wiederholungen}
+                  wait_time: 0s
+
+light:
+  - platform: binary
+    id: lampe_1
+    name: "${lampe_1_name}"
+    output: lampe_1_ausgang
+    # Nach einem Neustart "aus" annehmen, ohne etwas zu senden.
+    restore_mode: ALWAYS_OFF
+
+  - platform: binary
+    id: lampe_2
+    name: "${lampe_2_name}"
+    output: lampe_2_ausgang
+    restore_mode: ALWAYS_OFF

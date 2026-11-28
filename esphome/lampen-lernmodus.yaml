@@ -1,0 +1,26 @@
+# ─────────────────────────────────────────────────────────────
+# PHASE 1: Lernmodus
+# Der ESP32 lauscht auf 433,92 MHz und schreibt jedes empfangene
+# Funksignal ins Log. So findest du heraus, welche Codes deine
+# Paul-Neuhaus-Fernbedienung sendet.
+# Anleitung: README, Abschnitt "Phase 1".
+# ─────────────────────────────────────────────────────────────
+
+substitutions:
+  name: lampen-funk
+  friendly_name: "Lampen Funk"
+  # Alle bekannten Protokolle ausgeben. Wenn das Log zu voll wird,
+  # z. B. auf "rc_switch" einschränken.
+  dump_protokolle: all
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+packages:
+  basis: !include common/basis.yaml
+  funk: !include common/funk.yaml
+
+# Log zusätzlich im Browser unter http://lampen-funk.local ansehen
+web_server:
+  port: 80

@@ -1,0 +1,68 @@
+# ─────────────────────────────────────────────────────────────
+# PHASE 2 (Variante A, empfohlen): Direkt in Apple Home
+# Der ESP32 meldet sich selbst als HomeKit-Gerät an. Kein Server,
+# kein Home Assistant nötig.
+# Nutzt die Community-Komponente HAP-ESPHome:
+#   https://github.com/rednblkx/HAP-ESPHome
+# Anleitung: README, Abschnitt "Phase 2".
+# ─────────────────────────────────────────────────────────────
+
+substitutions:
+  name: lampen-funk
+  friendly_name: "Lampen Funk"
+  dump_protokolle: rc_switch
+
+  # ↓↓↓ HIER deine gelernten Werte aus Phase 1 eintragen ↓↓↓
+  rc_protokoll: "1"        # aus dem Log: "protocol=1"
+  wiederholungen: "10"     # wie oft jeder Code gesendet wird
+  lampe_1_name: "Wohnzimmerlampe"
+  lampe_1_code_an:  "000000000000000000000001"   # PLATZHALTER
+  lampe_1_code_aus: "000000000000000000000010"   # PLATZHALTER
+  lampe_2_name: "Stehlampe"
+  lampe_2_code_an:  "000000000000000000000100"   # PLATZHALTER
+  lampe_2_code_aus: "000000000000000000001000"   # PLATZHALTER
+  # ↑↑↑ ─────────────────────────────────────────────── ↑↑↑
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+packages:
+  basis: !include common/basis.yaml
+  funk: !include common/funk.yaml
+  lampen: !include common/lampen.yaml
+
+# Zusätzliche ESP-IDF-Optionen, die HAP-ESPHome braucht
+esp32:
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_COMPILER_OPTIMIZATION_SIZE: y
+      CONFIG_LWIP_MAX_SOCKETS: "16"
+      CONFIG_MBEDTLS_HKDF_C: y
+
+external_components:
+  - source: github://rednblkx/HAP-ESPHome@main
+    refresh: 1d
+
+homekit_base:
+  setup_code: !secret homekit_setup_code
+  meta:
+    name: "${friendly_name}"
+    manufacturer: "DIY"
+    model: "ESP32 + CC1101"
+
+homekit:
+  light:
+    - id: lampe_1
+    - id: lampe_2
+
+button:
+  # Löscht alle HomeKit-Kopplungen (z. B. wenn du neu koppeln musst).
+  # Erreichbar über die Weboberfläche http://lampen-funk.local
+  - platform: homekit_base
+    factory_reset:
+      name: "HomeKit-Kopplungen zurücksetzen"
+
+web_server:
+  port: 80

@@ -1,0 +1,17 @@
+# Echte Zugangsdaten niemals committen
+secrets.yaml
+esphome/secrets.yaml
+
+# ESPHome Build-Verzeichnisse
+.esphome/
+**/.esphome/
+.pioenvs/
+.piolibdeps/
+*.bin
+
+# Python / Editor
+.venv/
+venv/
+__pycache__/
+.DS_Store
+.vscode/

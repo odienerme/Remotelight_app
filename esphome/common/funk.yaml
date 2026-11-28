@@ -1,0 +1,39 @@
+# CC1101-Funkmodul (433,92 MHz) am ESP32.
+# Verdrahtung: siehe README, Abschnitt "Verdrahtung".
+#
+# Wir nutzen die von ESPHome empfohlene "Dual Pin"-Verdrahtung:
+#   GDO0 (Modul-Pin 3) -> GPIO4  = Senden   (remote_transmitter)
+#   GDO2 (Modul-Pin 8) -> GPIO21 = Empfangen (remote_receiver)
+# Doku: https://esphome.io/components/cc1101/
+
+spi:
+  clk_pin: GPIO18   # D18 -> CC1101 SCK  (Pin 5)
+  mosi_pin: GPIO23  # D23 -> CC1101 MOSI (Pin 6)
+  miso_pin: GPIO19  # D19 -> CC1101 MISO (Pin 7)
+
+cc1101:
+  id: funk
+  cs_pin: GPIO5     # D5  -> CC1101 CSN  (Pin 4)
+  frequency: 433.92MHz
+  modulation_type: ASK/OOK
+  output_power: 10
+
+remote_receiver:
+  id: empfaenger
+  pin: GPIO21       # D21 -> CC1101 GDO2 (Pin 8)
+  dump: ${dump_protokolle}
+  # Werte, die sich für 433-MHz-Fernbedienungen bewährt haben:
+  tolerance: 50%
+  filter: 250us
+  idle: 4ms
+
+remote_transmitter:
+  id: sender
+  pin: GPIO4        # D4  -> CC1101 GDO0 (Pin 3)
+  carrier_duty_percent: 100%
+  on_transmit:
+    then:
+      - cc1101.begin_tx
+  on_complete:
+    then:
+      - cc1101.begin_rx

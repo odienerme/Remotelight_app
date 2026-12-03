@@ -37,14 +37,16 @@ script:
           then:
             - remote_transmitter.transmit_rc_switch_raw:
                 code: "${lampe_1_code_heller}"
-                protocol: ${rc_protokoll}
+                protocol:
+                  pulse_length: ${rc_pulslaenge}
                 repeat:
                   times: ${wiederholungen_dimmen}
                   wait_time: 0s
           else:
             - remote_transmitter.transmit_rc_switch_raw:
                 code: "${lampe_1_code_dunkler}"
-                protocol: ${rc_protokoll}
+                protocol:
+                  pulse_length: ${rc_pulslaenge}
                 repeat:
                   times: ${wiederholungen_dimmen}
                   wait_time: 0s
@@ -64,7 +66,8 @@ script:
           then:
             - remote_transmitter.transmit_rc_switch_raw:
                 code: "${lampe_1_code_aus}"
-                protocol: ${rc_protokoll}
+                protocol:
+                  pulse_length: ${rc_pulslaenge}
                 repeat:
                   times: ${wiederholungen}
                   wait_time: 0s
@@ -76,7 +79,8 @@ script:
                 then:
                   - remote_transmitter.transmit_rc_switch_raw:
                       code: "${lampe_1_code_an}"
-                      protocol: ${rc_protokoll}
+                      protocol:
+                        pulse_length: ${rc_pulslaenge}
                       repeat:
                         times: ${wiederholungen}
                         wait_time: 0s
@@ -120,6 +124,29 @@ light:
     restore_mode: ALWAYS_OFF
 
 button:
+  # Testknöpfe (nur Weboberfläche): senden direkt den jeweiligen Code,
+  # ohne die Lampen-Logik. Gut zum Prüfen, ob das Senden überhaupt klappt.
+  - platform: template
+    name: "Test: AN senden"
+    on_press:
+      - remote_transmitter.transmit_rc_switch_raw:
+          code: "${lampe_1_code_an}"
+          protocol:
+            pulse_length: ${rc_pulslaenge}
+          repeat:
+            times: ${wiederholungen}
+            wait_time: 0s
+  - platform: template
+    name: "Test: AUS senden"
+    on_press:
+      - remote_transmitter.transmit_rc_switch_raw:
+          code: "${lampe_1_code_aus}"
+          protocol:
+            pulse_length: ${rc_pulslaenge}
+          repeat:
+            times: ${wiederholungen}
+            wait_time: 0s
+
   # Falls die Helligkeit in Apple Home nicht mehr zur echten Lampe passt:
   # Lampe einschalten, dann diesen Knopf drücken. Der ESP32 dimmt ganz
   # herunter und weiß danach wieder, wo die Lampe steht.

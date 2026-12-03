@@ -13,7 +13,9 @@ substitutions:
   dump_protokolle: rc_switch
 
   # ↓↓↓ HIER deine gelernten Werte aus Phase 1 eintragen ↓↓↓
-  rc_protokoll: "1"        # aus dem Log: "protocol=1" (bestätigt)
+  # Timing wie Protokoll 1 (Sync 1:31, Null 1:3, Eins 3:1), aber mit der
+  # gemessenen Pulslänge der Original-Fernbedienung (~400 µs statt 350 µs)
+  rc_pulslaenge: "400"
   wiederholungen: "10"     # wie oft jeder Code gesendet wird
   lampe_1_name: "Lampe"   # Name in Apple Home, dort jederzeit änderbar
   lampe_1_code_an:  "100000100110101011010100"   # ON-Taste, gelernt am 03.12.2026

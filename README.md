@@ -205,22 +205,20 @@ dem ESP32 selbst laufen lässt.
 
 ### 1. Codes eintragen
 
-Öffne `lampen-homekit.yaml`. Ganz oben unter `substitutions:` ersetzt du die Platzhalter:
+Öffne `lampen-homekit.yaml`. Ganz oben unter `substitutions:` stehen die Codes. Für die erste Lampe sind
+die gelernten Codes schon eingetragen:
 
 ```yaml
   rc_protokoll: "1"          # die Zahl hinter protocol= aus dem Log
   wiederholungen: "10"       # wie oft jeder Befehl gesendet wird
-  lampe_1_name: "Wohnzimmerlampe"
-  lampe_1_code_an:  "100010000000000010111110"
-  lampe_1_code_aus: "100010000000000010111101"
-  lampe_2_name: "Stehlampe"
-  lampe_2_code_an:  "…"
-  lampe_2_code_aus: "…"
+  lampe_1_name: "Lampe"      # Name in Apple Home, dort jederzeit änderbar
+  lampe_1_code_an:  "100000100110101011010100"   # ON-Taste
+  lampe_1_code_aus: "100000100110101011010101"   # OFF-Taste
 ```
 
-Die Logik für die Lampen steht in `common/lampen.yaml`. Für eine dritte Lampe kopierst du dort einen
-`output`- und einen `light`-Block, nennst sie `lampe_3…` und ergänzt `lampe_3_…` in den `substitutions` sowie
-`- id: lampe_3` unter `homekit:`.
+Die Logik für die Lampen steht in `common/lampen.yaml`. Für eine zweite Lampe stehen dort unten
+auskommentierte Blöcke, die du einkommentierst. Dann ergänzt du `lampe_2_name`, `lampe_2_code_an` und
+`lampe_2_code_aus` in den `substitutions` sowie `- id: lampe_2` unter `homekit:`.
 
 ### 2. HomeKit-Code festlegen
 
@@ -238,7 +236,7 @@ ESPHome bietet dann `lampen-funk.local` als Ziel an.
 
 ### 4. Testen ohne iPhone
 
-Öffne **http://lampen-funk.local** im Browser. Dort siehst du die beiden Lampen als Schalter. Schalte sie
+Öffne **http://lampen-funk.local** im Browser. Dort siehst du die Lampe als Schalter. Schalte sie
 ein und aus und prüfe, ob die echten Lampen reagieren.
 
 - Reagiert die Lampe nicht: `wiederholungen` auf `15` oder `20` erhöhen und Antenne/Abstand prüfen.
@@ -278,7 +276,7 @@ Dann läuft ein zusätzlicher Server dauerhaft mit.
 3. Flashen: `esphome run lampen-homeassistant.yaml`
 4. Home Assistant findet das Gerät automatisch (Einstellungen → Geräte & Dienste). Beim Hinzufügen den
    `api_encryption_key` eingeben.
-5. In Home Assistant die Integration **HomeKit Bridge** hinzufügen und die beiden Lampen auswählen.
+5. In Home Assistant die Integration **HomeKit Bridge** hinzufügen und die Lampe auswählen.
 6. Den angezeigten QR-Code (unter Benachrichtigungen) mit der Home-App auf dem iPhone scannen.
 
 ---

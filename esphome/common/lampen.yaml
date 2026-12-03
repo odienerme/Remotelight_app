@@ -33,28 +33,6 @@ output:
                   times: ${wiederholungen}
                   wait_time: 0s
 
-  - platform: template
-    id: lampe_2_ausgang
-    type: binary
-    write_action:
-      - if:
-          condition:
-            lambda: return state;
-          then:
-            - remote_transmitter.transmit_rc_switch_raw:
-                code: "${lampe_2_code_an}"
-                protocol: ${rc_protokoll}
-                repeat:
-                  times: ${wiederholungen}
-                  wait_time: 0s
-          else:
-            - remote_transmitter.transmit_rc_switch_raw:
-                code: "${lampe_2_code_aus}"
-                protocol: ${rc_protokoll}
-                repeat:
-                  times: ${wiederholungen}
-                  wait_time: 0s
-
 light:
   - platform: binary
     id: lampe_1
@@ -63,8 +41,38 @@ light:
     # Nach einem Neustart "aus" annehmen, ohne etwas zu senden.
     restore_mode: ALWAYS_OFF
 
-  - platform: binary
-    id: lampe_2
-    name: "${lampe_2_name}"
-    output: lampe_2_ausgang
-    restore_mode: ALWAYS_OFF
+# ── Weitere Lampe? ──────────────────────────────────────────
+# Die folgenden Blöcke einkommentieren (die '# ' am Zeilenanfang
+# entfernen), unter 'output:' bzw. 'light:' einfügen und in der
+# Hauptkonfiguration lampe_2_name, lampe_2_code_an und
+# lampe_2_code_aus ergänzen sowie '- id: lampe_2' unter homekit:.
+#
+# output:
+#   - platform: template
+#     id: lampe_2_ausgang
+#     type: binary
+#     write_action:
+#       - if:
+#           condition:
+#             lambda: return state;
+#           then:
+#             - remote_transmitter.transmit_rc_switch_raw:
+#                 code: "${lampe_2_code_an}"
+#                 protocol: ${rc_protokoll}
+#                 repeat:
+#                   times: ${wiederholungen}
+#                   wait_time: 0s
+#           else:
+#             - remote_transmitter.transmit_rc_switch_raw:
+#                 code: "${lampe_2_code_aus}"
+#                 protocol: ${rc_protokoll}
+#                 repeat:
+#                   times: ${wiederholungen}
+#                   wait_time: 0s
+#
+# light:
+#   - platform: binary
+#     id: lampe_2
+#     name: "${lampe_2_name}"
+#     output: lampe_2_ausgang
+#     restore_mode: ALWAYS_OFF

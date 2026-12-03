@@ -9,9 +9,9 @@
 substitutions:
   name: lampen-funk
   friendly_name: "Lampen Funk"
-  # Alle bekannten Protokolle ausgeben. Wenn das Log zu voll wird,
-  # z. B. auf "rc_switch" einschränken.
-  dump_protokolle: all
+  # Nur RCSwitch-Codes ausgeben (die Paul-Neuhaus-Fernbedienung nutzt
+  # protocol=1). Für eine unbekannte Fernbedienung auf "all" stellen.
+  dump_protokolle: rc_switch
 
 esphome:
   name: ${name}

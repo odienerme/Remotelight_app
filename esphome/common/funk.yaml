@@ -14,6 +14,12 @@ spi:
 cc1101:
   id: funk
   cs_pin: GPIO5     # D5  -> CC1101 CSN  (Pin 4)
+  # GDO0 zusätzlich hier angeben: Dann schaltet der CC1101-Treiber den
+  # Pin beim Senden auf Ausgang und beim Empfangen auf Eingang
+  # (laut ESPHome-Doku nötig, wenn "kein Signal beim Senden").
+  gdo0_pin:
+    number: GPIO4
+    allow_other_uses: true
   frequency: 433.92MHz
   modulation_type: ASK/OOK
   output_power: 10
@@ -29,7 +35,9 @@ remote_receiver:
 
 remote_transmitter:
   id: sender
-  pin: GPIO4        # D4  -> CC1101 GDO0 (Pin 3)
+  pin:
+    number: GPIO4   # D4  -> CC1101 GDO0 (Pin 3)
+    allow_other_uses: true
   carrier_duty_percent: 100%
   on_transmit:
     then:

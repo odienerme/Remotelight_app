@@ -13,14 +13,19 @@ substitutions:
   dump_protokolle: rc_switch
 
   # ↓↓↓ HIER deine gelernten Werte aus Phase 1 eintragen ↓↓↓
-  rc_protokoll: "1"        # aus dem Log: "protocol=1"
+  rc_protokoll: "1"        # aus dem Log: "protocol=1" (bestätigt)
   wiederholungen: "10"     # wie oft jeder Code gesendet wird
-  lampe_1_name: "Wohnzimmerlampe"
-  lampe_1_code_an:  "000000000000000000000001"   # PLATZHALTER
-  lampe_1_code_aus: "000000000000000000000010"   # PLATZHALTER
-  lampe_2_name: "Stehlampe"
-  lampe_2_code_an:  "000000000000000000000100"   # PLATZHALTER
-  lampe_2_code_aus: "000000000000000000001000"   # PLATZHALTER
+  lampe_1_name: "Lampe"   # Name in Apple Home, dort jederzeit änderbar
+  lampe_1_code_an:  "100000100110101011010100"   # ON-Taste, gelernt am 03.12.2026
+  lampe_1_code_aus: "100000100110101011010101"   # OFF-Taste, gelernt am 03.12.2026
+  lampe_1_code_heller:  "100000100110101011010110"   # Heller, gelernt am 03.12.2026
+  lampe_1_code_dunkler: "100000100110101011011100"   # Dunkler, gelernt am 03.12.2026
+
+  # Dimmen: Wie viele Tastendrücke braucht die Lampe von ganz dunkel
+  # bis ganz hell? Ausprobieren und hier eintragen.
+  helligkeit_stufen: "10"
+  wiederholungen_dimmen: "6"   # entspricht einem kurzen Tastendruck
+  pause_dimmen: 400ms          # Pause zwischen zwei Tastendrücken
   # ↑↑↑ ─────────────────────────────────────────────── ↑↑↑
 
 esphome:
@@ -55,7 +60,6 @@ homekit_base:
 homekit:
   light:
     - id: lampe_1
-    - id: lampe_2
 
 button:
   # Löscht alle HomeKit-Kopplungen (z. B. wenn du neu koppeln musst).

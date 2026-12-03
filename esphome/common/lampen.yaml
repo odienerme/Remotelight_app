@@ -1,78 +1,141 @@
-# Die Lampen als schaltbare Lichter.
+# Die Lampe als dimmbares Licht.
 # Die eigentlichen Funkcodes stehen oben in der jeweiligen Haupt-
 # konfiguration unter "substitutions:" (lampe_1_code_an usw.).
 #
-# Funktionsweise: Jede Lampe ist ein "binary light". Schaltet man sie
-# ein, sendet der ESP32 den AN-Code, schaltet man sie aus, den AUS-Code.
+# Funktionsweise:
+# - Ausschalten (Helligkeit 0)  -> AUS-Code senden
+# - Einschalten                 -> AN-Code senden
+# - Helligkeit ändern           -> so oft "Heller" bzw. "Dunkler" senden,
+#                                  bis die gewünschte Stufe erreicht ist
 #
-# Hat deine Fernbedienung nur EINE Taste zum Umschalten (Toggle) statt
-# getrennter AN/AUS-Tasten, trage für AN und AUS denselben Code ein.
-# Dann kann der angezeigte Zustand aber auseinanderlaufen, wenn jemand
-# zusätzlich die echte Fernbedienung benutzt.
+# Die Lampe meldet ihre Helligkeit nicht zurück. Der ESP32 merkt sich
+# deshalb selbst, auf welcher Stufe sie steht (lampe_1_stufe). Benutzt
+# jemand zwischendurch die echte Fernbedienung, stimmt das nicht mehr.
+# Dann hilft der Knopf "Helligkeit kalibrieren" (Weboberfläche).
 
-output:
-  - platform: template
-    id: lampe_1_ausgang
-    type: binary
-    write_action:
+globals:
+  # Aktuelle Helligkeitsstufe, 1 = ganz dunkel, ${helligkeit_stufen} = ganz hell
+  - id: lampe_1_stufe
+    type: int
+    restore_value: yes
+    initial_value: "${helligkeit_stufen}"
+  - id: lampe_1_an
+    type: bool
+    restore_value: no
+    initial_value: "false"
+
+script:
+  # Einzelner Tastendruck "Heller" bzw. "Dunkler"
+  - id: lampe_1_taste
+    mode: queued
+    parameters:
+      heller: bool
+    then:
       - if:
           condition:
-            lambda: return state;
+            lambda: return heller;
           then:
             - remote_transmitter.transmit_rc_switch_raw:
-                code: "${lampe_1_code_an}"
+                code: "${lampe_1_code_heller}"
                 protocol: ${rc_protokoll}
                 repeat:
-                  times: ${wiederholungen}
+                  times: ${wiederholungen_dimmen}
                   wait_time: 0s
           else:
+            - remote_transmitter.transmit_rc_switch_raw:
+                code: "${lampe_1_code_dunkler}"
+                protocol: ${rc_protokoll}
+                repeat:
+                  times: ${wiederholungen_dimmen}
+                  wait_time: 0s
+      # Pause, damit die Lampe einzelne Tastendrücke erkennt
+      - delay: ${pause_dimmen}
+
+  # Lampe auf eine Helligkeit (0.0 – 1.0) bringen
+  # restart: Bei schnellem Schieben am Regler zählt nur der letzte Wert
+  - id: lampe_1_setzen
+    mode: restart
+    parameters:
+      helligkeit: float
+    then:
+      - if:
+          condition:
+            lambda: return helligkeit <= 0.0f;
+          then:
             - remote_transmitter.transmit_rc_switch_raw:
                 code: "${lampe_1_code_aus}"
                 protocol: ${rc_protokoll}
                 repeat:
                   times: ${wiederholungen}
                   wait_time: 0s
+            - lambda: id(lampe_1_an) = false;
+          else:
+            - if:
+                condition:
+                  lambda: return !id(lampe_1_an);
+                then:
+                  - remote_transmitter.transmit_rc_switch_raw:
+                      code: "${lampe_1_code_an}"
+                      protocol: ${rc_protokoll}
+                      repeat:
+                        times: ${wiederholungen}
+                        wait_time: 0s
+                  - lambda: id(lampe_1_an) = true;
+                  - delay: ${pause_dimmen}
+            - repeat:
+                count: !lambda |-
+                  const int stufen = ${helligkeit_stufen};
+                  int ziel = (int) lroundf(helligkeit * stufen);
+                  if (ziel < 1) ziel = 1;
+                  if (ziel > stufen) ziel = stufen;
+                  return (uint32_t) abs(ziel - id(lampe_1_stufe));
+                then:
+                  - lambda: |-
+                      const int stufen = ${helligkeit_stufen};
+                      int ziel = (int) lroundf(helligkeit * stufen);
+                      if (ziel < 1) ziel = 1;
+                      if (ziel > stufen) ziel = stufen;
+                      bool heller = ziel > id(lampe_1_stufe);
+                      id(lampe_1_stufe) += heller ? 1 : -1;
+                      id(lampe_1_taste).execute(heller);
+                  - script.wait: lampe_1_taste
+
+output:
+  - platform: template
+    id: lampe_1_ausgang
+    type: float
+    write_action:
+      - script.execute:
+          id: lampe_1_setzen
+          helligkeit: !lambda return state;
 
 light:
-  - platform: binary
+  - platform: monochromatic
     id: lampe_1
     name: "${lampe_1_name}"
     output: lampe_1_ausgang
+    default_transition_length: 0s
+    gamma_correct: 1.0
     # Nach einem Neustart "aus" annehmen, ohne etwas zu senden.
     restore_mode: ALWAYS_OFF
 
-# ── Weitere Lampe? ──────────────────────────────────────────
-# Die folgenden Blöcke einkommentieren (die '# ' am Zeilenanfang
-# entfernen), unter 'output:' bzw. 'light:' einfügen und in der
-# Hauptkonfiguration lampe_2_name, lampe_2_code_an und
-# lampe_2_code_aus ergänzen sowie '- id: lampe_2' unter homekit:.
-#
-# output:
-#   - platform: template
-#     id: lampe_2_ausgang
-#     type: binary
-#     write_action:
-#       - if:
-#           condition:
-#             lambda: return state;
-#           then:
-#             - remote_transmitter.transmit_rc_switch_raw:
-#                 code: "${lampe_2_code_an}"
-#                 protocol: ${rc_protokoll}
-#                 repeat:
-#                   times: ${wiederholungen}
-#                   wait_time: 0s
-#           else:
-#             - remote_transmitter.transmit_rc_switch_raw:
-#                 code: "${lampe_2_code_aus}"
-#                 protocol: ${rc_protokoll}
-#                 repeat:
-#                   times: ${wiederholungen}
-#                   wait_time: 0s
-#
-# light:
-#   - platform: binary
-#     id: lampe_2
-#     name: "${lampe_2_name}"
-#     output: lampe_2_ausgang
-#     restore_mode: ALWAYS_OFF
+button:
+  # Falls die Helligkeit in Apple Home nicht mehr zur echten Lampe passt:
+  # Lampe einschalten, dann diesen Knopf drücken. Der ESP32 dimmt ganz
+  # herunter und weiß danach wieder, wo die Lampe steht.
+  - platform: template
+    name: "${lampe_1_name} Helligkeit kalibrieren"
+    on_press:
+      - repeat:
+          count: ${helligkeit_stufen}
+          then:
+            - script.execute:
+                id: lampe_1_taste
+                heller: false
+            - script.wait: lampe_1_taste
+      - lambda: |-
+          id(lampe_1_stufe) = 1;
+      - light.control:
+          id: lampe_1
+          state: on
+          brightness: !lambda return 1.0f / ${helligkeit_stufen};

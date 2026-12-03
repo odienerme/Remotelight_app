@@ -205,20 +205,31 @@ dem ESP32 selbst laufen lässt.
 
 ### 1. Codes eintragen
 
-Öffne `lampen-homekit.yaml`. Ganz oben unter `substitutions:` stehen die Codes. Für die erste Lampe sind
-die gelernten Codes schon eingetragen:
+Öffne `lampen-homekit.yaml`. Ganz oben unter `substitutions:` stehen die Codes. Die gelernten Codes der
+Fernbedienung sind schon eingetragen:
 
 ```yaml
-  rc_protokoll: "1"          # die Zahl hinter protocol= aus dem Log
-  wiederholungen: "10"       # wie oft jeder Befehl gesendet wird
+  rc_protokoll: "1"
   lampe_1_name: "Lampe"      # Name in Apple Home, dort jederzeit änderbar
-  lampe_1_code_an:  "100000100110101011010100"   # ON-Taste
-  lampe_1_code_aus: "100000100110101011010101"   # OFF-Taste
+  lampe_1_code_an:      "100000100110101011010100"
+  lampe_1_code_aus:     "100000100110101011010101"
+  lampe_1_code_heller:  "100000100110101011010110"
+  lampe_1_code_dunkler: "100000100110101011011100"
+  helligkeit_stufen: "10"    # Tastendrücke von ganz dunkel bis ganz hell
 ```
 
-Die Logik für die Lampen steht in `common/lampen.yaml`. Für eine zweite Lampe stehen dort unten
-auskommentierte Blöcke, die du einkommentierst. Dann ergänzt du `lampe_2_name`, `lampe_2_code_an` und
-`lampe_2_code_aus` in den `substitutions` sowie `- id: lampe_2` unter `homekit:`.
+**Dimmen:** Die Lampe erscheint in Apple Home mit Helligkeitsregler. Schiebst du ihn, sendet der ESP32 so oft
+„Heller“ oder „Dunkler“, bis die gewünschte Stufe erreicht ist. Damit das passt, muss `helligkeit_stufen`
+stimmen. So findest du den Wert heraus: Lampe mit der echten Fernbedienung ganz dunkel dimmen, dann „Heller“
+einzeln drücken und zählen, bis sie nicht mehr heller wird.
+
+Weil die Lampe ihre Helligkeit nicht zurückmeldet, merkt sich der ESP32 die Stufe selbst. Benutzt jemand
+zwischendurch die echte Fernbedienung, passt die Anzeige nicht mehr. Dann auf http://lampen-funk.local den
+Knopf **„Lampe Helligkeit kalibrieren“** drücken (Lampe muss an sein).
+
+Die Logik steht in `common/lampen.yaml`. Für eine zweite Lampe kopierst du dort alle Blöcke mit `lampe_1`,
+benennst sie in `lampe_2` um, ergänzt die `lampe_2_…`-Codes in den `substitutions` und `- id: lampe_2` unter
+`homekit:`.
 
 ### 2. HomeKit-Code festlegen
 
@@ -236,8 +247,8 @@ ESPHome bietet dann `lampen-funk.local` als Ziel an.
 
 ### 4. Testen ohne iPhone
 
-Öffne **http://lampen-funk.local** im Browser. Dort siehst du die Lampe als Schalter. Schalte sie
-ein und aus und prüfe, ob die echten Lampen reagieren.
+Öffne **http://lampen-funk.local** im Browser. Dort siehst du die Lampe mit Helligkeitsregler. Schalte
+sie ein und aus, ändere die Helligkeit und prüfe, ob die echte Lampe reagiert.
 
 - Reagiert die Lampe nicht: `wiederholungen` auf `15` oder `20` erhöhen und Antenne/Abstand prüfen.
 - Reagiert sie nur manchmal: siehe [Fehlersuche](#fehlersuche).

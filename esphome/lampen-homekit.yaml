@@ -28,6 +28,7 @@ substitutions:
   helligkeit_stufen: "17"   # gezählt am 04.12.2026
   wiederholungen_dimmen: "4"   # entspricht einem kurzen Tastendruck
   pause_dimmen: 300ms          # Pause zwischen zwei Tastendrücken
+  extra_schritte_anschlag: "3" # Extra-Drücke bei 0 % / 100 % zum Nachsynchronisieren
   # ↑↑↑ ─────────────────────────────────────────────── ↑↑↑
 
 esphome:

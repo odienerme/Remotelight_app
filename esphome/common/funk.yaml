@@ -39,6 +39,8 @@ remote_transmitter:
     number: GPIO4   # D4  -> CC1101 GDO0 (Pin 3)
     allow_other_uses: true
   carrier_duty_percent: 100%
+  # Erst nach dem kompletten Senden zurück auf Empfang schalten
+  non_blocking: false
   on_transmit:
     then:
       - cc1101.begin_tx

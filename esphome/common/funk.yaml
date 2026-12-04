@@ -14,12 +14,10 @@ spi:
 cc1101:
   id: funk
   cs_pin: GPIO5     # D5  -> CC1101 CSN  (Pin 4)
-  # GDO0 zusätzlich hier angeben: Dann schaltet der CC1101-Treiber den
-  # Pin beim Senden auf Ausgang und beim Empfangen auf Eingang
-  # (laut ESPHome-Doku nötig, wenn "kein Signal beim Senden").
-  gdo0_pin:
-    number: GPIO4
-    allow_other_uses: true
+  # Kein gdo0_pin hier: Die automatische Umschaltung (pin_mode) verbindet
+  # GPIO4 auf dem ESP32 mit dem normalen GPIO-Ausgang und trennt dabei das
+  # RMT-Sendesignal vom Pin. Bei getrennten Pins für Senden (GDO0) und
+  # Empfangen (GDO2) ist sie laut ESPHome-Doku auch nicht nötig.
   frequency: 433.92MHz
   modulation_type: ASK/OOK
   output_power: 11   # Maximum
@@ -51,6 +49,10 @@ remote_transmitter:
   pin:
     number: GPIO4   # D4  -> CC1101 GDO0 (Pin 3)
     allow_other_uses: true
+    # Eingang zusätzlich aktiv lassen, damit die Eigenkontrolle mitlesen kann
+    mode:
+      output: true
+      input: true
   carrier_duty_percent: 100%
   # Erst nach dem kompletten Senden zurück auf Empfang schalten
   non_blocking: false

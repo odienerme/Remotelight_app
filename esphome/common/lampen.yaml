@@ -136,6 +136,32 @@ button:
           repeat:
             times: ${wiederholungen}
             wait_time: 0s
+  # Frequenzsuche: sendet AN nacheinander auf 433,42 … 434,42 MHz
+  # (11 Schritte à 100 kHz, je 2 s Pause). Lampe vorher ausschalten und
+  # das Log beobachten: Bei welcher Frequenz geht sie an?
+  - platform: template
+    name: "Test: AN mit Frequenzsuche"
+    on_press:
+      - repeat:
+          count: 11
+          then:
+            - cc1101.set_frequency: !lambda return 433420000.0f + iteration * 100000.0f;
+            - logger.log:
+                level: INFO
+                format: "Frequenzsuche: sende AN auf %.2f MHz"
+                args: ["433.42f + iteration * 0.1f"]
+            - remote_transmitter.transmit_rc_switch_raw:
+                code: "${lampe_1_code_an}"
+                protocol:
+                  pulse_length: ${rc_pulslaenge}
+                repeat:
+                  times: ${wiederholungen}
+                  wait_time: 0s
+            - delay: 2s
+      - cc1101.set_frequency: 433.92MHz
+      - logger.log:
+          level: INFO
+          format: "Frequenzsuche fertig, zurück auf 433.92 MHz"
   - platform: template
     name: "Test: AUS senden"
     on_press:

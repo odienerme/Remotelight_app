@@ -301,6 +301,8 @@ Dann läuft ein zusätzlicher Server dauerhaft mit.
 | Flashen hängt bei „Connecting…“ | **BOOT**-Taste gedrückt halten, bis das Hochladen startet |
 | Beim Drücken der Fernbedienung erscheint nichts im Log | Abstand 0,5–2 m, Antenne fest? GDO2→D21 prüfen. Batterie der Fernbedienung? |
 | Lampe reagiert nicht auf den ESP32 | GDO0→D4 prüfen, `wiederholungen` erhöhen, Protokollnummer kontrollieren |
+| Lampe reagiert nicht, Empfang klappt aber | **GDO0 und GDO2 vertauscht?** Beide Pins geben beim Empfangen Daten aus, deshalb fällt ein Vertauschen beim Lernen nicht auf. Senden geht aber nur über GDO0. Test: die Kabel an D4 und D21 tauschen |
+| Lampe reagiert immer noch nicht | Knopf „Test: AN mit Frequenzsuche“: sendet AN auf 433,42–434,42 MHz. Bei welcher Frequenz die Lampe angeht, steht im Log; diesen Wert in `common/funk.yaml` bei `frequency` eintragen |
 | Kein `RCSwitch`, nur `Raw` | Raw-Werte ins Chat schicken; dann wird die Sende-Konfiguration auf `transmit_raw` umgebaut |
 | ESP32 nicht in der Home-App | Selbes WLAN (2,4 GHz)? Kein Gast-WLAN? Router mit „Client-Isolation“ blockiert evtl. mDNS |
 | Fernbedienung und Apple Home zeigen unterschiedliche Zustände | Normal: der ESP32 merkt nicht, wenn jemand die Original-Fernbedienung benutzt |

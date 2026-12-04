@@ -22,7 +22,7 @@ cc1101:
     allow_other_uses: true
   frequency: 433.92MHz
   modulation_type: ASK/OOK
-  output_power: 10
+  output_power: 11   # Maximum
 
 remote_receiver:
   id: empfaenger

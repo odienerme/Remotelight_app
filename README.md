@@ -215,7 +215,7 @@ Fernbedienung sind schon eingetragen:
   lampe_1_code_aus:     "100000100110101011010101"
   lampe_1_code_heller:  "100000100110101011010110"
   lampe_1_code_dunkler: "100000100110101011011100"
-  helligkeit_stufen: "10"    # Tastendrücke von ganz dunkel bis ganz hell
+  helligkeit_stufen: "17"    # Tastendrücke von ganz dunkel bis ganz hell
 ```
 
 **Dimmen:** Die Lampe erscheint in Apple Home mit Helligkeitsregler. Schiebst du ihn, sendet der ESP32 so oft

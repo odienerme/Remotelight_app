@@ -25,7 +25,7 @@ substitutions:
 
   # Dimmen: Wie viele Tastendrücke braucht die Lampe von ganz dunkel
   # bis ganz hell? Ausprobieren und hier eintragen.
-  helligkeit_stufen: "10"
+  helligkeit_stufen: "17"   # gezählt am 04.12.2026
   wiederholungen_dimmen: "6"   # entspricht einem kurzen Tastendruck
   pause_dimmen: 400ms          # Pause zwischen zwei Tastendrücken
   # ↑↑↑ ─────────────────────────────────────────────── ↑↑↑

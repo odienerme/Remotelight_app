@@ -92,15 +92,26 @@ script:
                   int ziel = (int) lroundf(helligkeit * stufen);
                   if (ziel < 1) ziel = 1;
                   if (ziel > stufen) ziel = stufen;
-                  return (uint32_t) abs(ziel - id(lampe_1_stufe));
+                  int schritte = abs(ziel - id(lampe_1_stufe));
+                  // Ganz hell / ganz dunkel: ein paar Extra-Drücke senden.
+                  // Die Lampe bleibt am Anschlag einfach stehen, und so
+                  // stimmt der Zähler danach garantiert wieder.
+                  if (ziel == 1 || ziel == stufen) schritte += ${extra_schritte_anschlag};
+                  return (uint32_t) schritte;
                 then:
                   - lambda: |-
                       const int stufen = ${helligkeit_stufen};
                       int ziel = (int) lroundf(helligkeit * stufen);
                       if (ziel < 1) ziel = 1;
                       if (ziel > stufen) ziel = stufen;
-                      bool heller = ziel > id(lampe_1_stufe);
-                      id(lampe_1_stufe) += heller ? 1 : -1;
+                      bool heller;
+                      if (ziel == stufen) heller = true;
+                      else if (ziel == 1) heller = false;
+                      else heller = ziel > id(lampe_1_stufe);
+                      int neu = id(lampe_1_stufe) + (heller ? 1 : -1);
+                      if (neu < 1) neu = 1;
+                      if (neu > stufen) neu = stufen;
+                      id(lampe_1_stufe) = neu;
                       id(lampe_1_taste).execute(heller);
                   - script.wait: lampe_1_taste
 

@@ -25,13 +25,26 @@ cc1101:
   output_power: 11   # Maximum
 
 remote_receiver:
-  id: empfaenger
-  pin: GPIO21       # D21 -> CC1101 GDO2 (Pin 8)
-  dump: ${dump_protokolle}
-  # Werte, die sich für 433-MHz-Fernbedienungen bewährt haben:
-  tolerance: 50%
-  filter: 250us
-  idle: 4ms
+  - id: empfaenger
+    pin: GPIO21       # D21 -> CC1101 GDO2 (Pin 8)
+    dump: ${dump_protokolle}
+    # Werte, die sich für 433-MHz-Fernbedienungen bewährt haben:
+    tolerance: 50%
+    filter: 250us
+    idle: 4ms
+
+  # Eigenkontrolle: liest das Signal mit, das der ESP32 selbst auf D4
+  # (GDO0) ausgibt. Erscheint beim Senden im Log
+  #   "Received RCSwitch Raw: ... data='1000001001101010110101..'"
+  # dann kommt das Signal korrekt bis zum Funkmodul.
+  - id: eigenkontrolle
+    pin:
+      number: GPIO4
+      allow_other_uses: true
+    dump: rc_switch
+    tolerance: 50%
+    filter: 250us
+    idle: 4ms
 
 remote_transmitter:
   id: sender

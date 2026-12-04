@@ -54,8 +54,9 @@ remote_transmitter:
       output: true
       input: true
   carrier_duty_percent: 100%
-  # Erst nach dem kompletten Senden zurück auf Empfang schalten
-  non_blocking: false
+  # Im Hintergrund senden, damit der ESP32 währenddessen weiter auf
+  # Apple Home reagiert. (Das Sendeproblem lag am gdo0_pin, nicht hieran.)
+  non_blocking: true
   on_transmit:
     then:
       - cc1101.begin_tx

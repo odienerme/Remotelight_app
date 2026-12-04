@@ -15,7 +15,7 @@ substitutions:
   # Timing wie Protokoll 1 (Sync 1:31, Null 1:3, Eins 3:1), aber mit der
   # gemessenen Pulslänge der Original-Fernbedienung (~400 µs statt 350 µs)
   rc_pulslaenge: "400"
-  wiederholungen: "10"
+  wiederholungen: "6"
   lampe_1_name: "Lampe"   # Name in Apple Home, dort jederzeit änderbar
   lampe_1_code_an:  "100000100110101011010100"   # ON-Taste, gelernt am 03.12.2026
   lampe_1_code_aus: "100000100110101011010101"   # OFF-Taste, gelernt am 03.12.2026
@@ -25,8 +25,8 @@ substitutions:
   # Dimmen: Wie viele Tastendrücke braucht die Lampe von ganz dunkel
   # bis ganz hell? Ausprobieren und hier eintragen.
   helligkeit_stufen: "17"   # gezählt am 04.12.2026
-  wiederholungen_dimmen: "6"   # entspricht einem kurzen Tastendruck
-  pause_dimmen: 400ms          # Pause zwischen zwei Tastendrücken
+  wiederholungen_dimmen: "4"   # entspricht einem kurzen Tastendruck
+  pause_dimmen: 300ms          # Pause zwischen zwei Tastendrücken
   # ↑↑↑ ─────────────────────────────────────────────── ↑↑↑
 
 esphome:

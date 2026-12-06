@@ -1,0 +1,37 @@
+# Apple-Home-Anbindung (HAP-ESPHome), gemeinsam für alle Zimmer.
+# Der HomeKit-Code (setup_code) steht in der jeweiligen Zimmer-Datei,
+# damit jede Box ihren eigenen Code bekommt.
+# Komponente: https://github.com/rednblkx/HAP-ESPHome
+
+# Zusätzliche ESP-IDF-Optionen, die HAP-ESPHome braucht
+esp32:
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_COMPILER_OPTIMIZATION_SIZE: y
+      CONFIG_LWIP_MAX_SOCKETS: "16"
+      CONFIG_MBEDTLS_HKDF_C: y
+
+external_components:
+  - source: github://rednblkx/HAP-ESPHome@main
+    refresh: 1d
+
+homekit_base:
+  meta:
+    name: "${friendly_name}"
+    manufacturer: "DIY"
+    model: "ESP32 + CC1101"
+
+homekit:
+  light:
+    - id: lampe_1
+
+button:
+  # Löscht alle HomeKit-Kopplungen (z. B. wenn du neu koppeln musst).
+  # Erreichbar über die Weboberfläche http://${name}.local
+  - platform: homekit_base
+    factory_reset:
+      name: "HomeKit-Kopplungen zurücksetzen"
+
+web_server:
+  port: 80

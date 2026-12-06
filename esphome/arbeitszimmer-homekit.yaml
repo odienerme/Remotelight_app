@@ -1,0 +1,47 @@
+# ─────────────────────────────────────────────────────────────
+# ARBEITSZIMMER – PHASE 2: Zweite Box direkt in Apple Home
+# Eigener ESP32 + CC1101 mit eigenem Namen und eigenem HomeKit-Code.
+# Erscheint in Apple Home als eigenes Gerät "Arbeitszimmer Funk".
+# Anleitung: README, Abschnitt "Mehrere Zimmer".
+# ─────────────────────────────────────────────────────────────
+
+substitutions:
+  name: arbeitszimmer-funk
+  friendly_name: "Arbeitszimmer Funk"
+  dump_protokolle: rc_switch
+
+  rc_pulslaenge: "400"
+  wiederholungen: "6"      # wie oft jeder Code gesendet wird
+  lampe_1_name: "Arbeitszimmerlampe"   # Name in Apple Home, dort jederzeit änderbar
+
+  # ↓↓↓ HIER die Codes der ARBEITSZIMMER-Fernbedienung eintragen ↓↓↓
+  # (mit arbeitszimmer-lernmodus.yaml lernen, siehe README).
+  # Platzhalter: Solange hier lauter Nullen stehen, schaltet die Box
+  # keine echte Lampe. Auf KEINEN Fall die Schlafzimmer-Codes eintragen,
+  # sonst schaltet die Box die Schlafzimmerlampe mit (Funk geht durch Wände).
+  lampe_1_code_an:      "000000000000000000000000"   # ON-Taste
+  lampe_1_code_aus:     "000000000000000000000000"   # OFF-Taste
+  lampe_1_code_heller:  "000000000000000000000000"   # Heller
+  lampe_1_code_dunkler: "000000000000000000000000"   # Dunkler
+
+  # Tastendrücke von ganz dunkel bis ganz hell. 17 gilt fürs Schlafzimmer;
+  # bei einem anderen Lampenmodell neu zählen.
+  helligkeit_stufen: "17"
+  # ↑↑↑ ─────────────────────────────────────────────────────── ↑↑↑
+  wiederholungen_dimmen: "4"   # entspricht einem kurzen Tastendruck
+  pause_dimmen: 300ms          # Pause zwischen zwei Tastendrücken
+  extra_schritte_anschlag: "3" # Extra-Drücke bei 0 % / 100 % zum Nachsynchronisieren
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+packages:
+  basis: !include common/basis.yaml
+  funk: !include common/funk.yaml
+  lampen: !include common/lampen.yaml
+  homekit: !include common/homekit.yaml
+
+# Eigener HomeKit-Code dieser Box (aus secrets.yaml)
+homekit_base:
+  setup_code: !secret homekit_setup_code_arbeitszimmer

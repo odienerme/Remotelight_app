@@ -27,6 +27,7 @@ Das Ganze läuft in zwei Phasen:
 - [Software einrichten](#software-einrichten)
 - [Phase 1: Codes lernen](#phase-1-codes-lernen)
 - [Phase 2: Lampen in Apple Home](#phase-2-lampen-in-apple-home)
+- [Mehrere Zimmer: zweite Box fürs Arbeitszimmer](#mehrere-zimmer-zweite-box-fürs-arbeitszimmer)
 - [Variante B: über Home Assistant](#variante-b-über-home-assistant)
 - [Fehlersuche](#fehlersuche)
 - [Dateien im Repo](#dateien-im-repo)
@@ -273,6 +274,74 @@ Jetzt geht auch Siri: *„Hey Siri, schalte die Wohnzimmerlampe ein.“*
 
 ---
 
+## Mehrere Zimmer: zweite Box fürs Arbeitszimmer
+
+Jedes Zimmer bekommt eine **eigene Box** (ESP32 + CC1101) mit eigenem Namen. In Apple Home erscheint jede
+Box als eigenes Gerät, das du dem passenden Raum zuordnest. Die App auf dem iPhone ist dann einfach die
+**Home-App**: Raum wählen, Lampe antippen, fertig.
+
+| Zimmer | Konfiguration | Name im WLAN | Weboberfläche | HomeKit-Code (secrets.yaml) |
+|---|---|---|---|---|
+| Schlafzimmer | `lampen-homekit.yaml` | `lampen-funk` | http://lampen-funk.local | `homekit_setup_code` |
+| Arbeitszimmer | `arbeitszimmer-homekit.yaml` | `arbeitszimmer-funk` | http://arbeitszimmer-funk.local | `homekit_setup_code_arbeitszimmer` |
+
+Die Schlafzimmer-Box bleibt, wie sie ist. Du musst sie weder neu flashen noch neu koppeln.
+
+### 1. Zweite Box verdrahten
+
+Genau wie die erste, siehe [Verdrahtung](#verdrahtung).
+
+### 2. Codes der Arbeitszimmer-Fernbedienung lernen
+
+```bash
+cd Remotelight_app/esphome
+esphome run arbeitszimmer-lernmodus.yaml
+```
+
+Per USB flashen, dann die Tasten **AN, AUS, Heller, Dunkler** der Arbeitszimmer-Fernbedienung drücken und die
+`RCSwitch Raw`-Codes notieren (wie in [Phase 1](#phase-1-codes-lernen)).
+
+> **Abkürzung:** Die Schlafzimmer-Box hört ebenfalls mit. Du kannst die Arbeitszimmer-Fernbedienung auch neben
+> die Schlafzimmer-Box halten und die Codes im Log auf http://lampen-funk.local ablesen.
+
+> **Wichtig:** Sind die Codes **identisch** mit denen der Schlafzimmer-Fernbedienung, würde jede Box beide
+> Lampen schalten (Funk geht durch Wände). Dann melde dich, bevor du weitermachst.
+
+### 3. Codes eintragen und HomeKit-Code festlegen
+
+- In `arbeitszimmer-homekit.yaml` die vier Platzhalter (`000…`) durch die gelernten Codes ersetzen.
+  `helligkeit_stufen` neu zählen, falls es ein anderes Lampenmodell ist.
+- In deiner `secrets.yaml` eine Zeile ergänzen (eigene Ziffern wählen):
+  ```yaml
+  homekit_setup_code_arbeitszimmer: "593-28-614"
+  ```
+
+### 4. Flashen und koppeln
+
+```bash
+esphome run arbeitszimmer-homekit.yaml
+```
+
+Beim ersten Mal per USB, danach geht es per WLAN (`arbeitszimmer-funk.local`). Warte im Log auf
+**„Boot seems successful“**, bevor du die Box ausstöpselst oder neu startest.
+
+Dann in der Home-App: **＋** → **Gerät hinzufügen** → **Weitere Optionen…** → **„Arbeitszimmer Funk“** →
+**Trotzdem hinzufügen** → `homekit_setup_code_arbeitszimmer` eingeben → Raum **Arbeitszimmer** wählen.
+
+Siri: *„Hey Siri, schalte das Licht im Arbeitszimmer ein.“* oder *„Hey Siri, dimme die Arbeitszimmerlampe auf
+30 Prozent.“*
+
+### Updates später
+
+Änderungen an `common/…` gelten für beide Zimmer. Dann **beide** Boxen nacheinander aktualisieren:
+
+```bash
+esphome run lampen-homekit.yaml          # Schlafzimmer
+esphome run arbeitszimmer-homekit.yaml   # Arbeitszimmer
+```
+
+---
+
 ## Variante B: über Home Assistant
 
 Nimm diese Variante, wenn Variante A Probleme macht oder du ohnehin
@@ -314,11 +383,14 @@ Dann läuft ein zusätzlicher Server dauerhaft mit.
 ```
 esphome/
 ├── lampen-lernmodus.yaml      Phase 1: Codes empfangen und anzeigen
-├── lampen-homekit.yaml        Phase 2, Variante A: direkt in Apple Home
+├── lampen-homekit.yaml        Phase 2, Variante A: Schlafzimmer in Apple Home
+├── arbeitszimmer-lernmodus.yaml   Arbeitszimmer-Box: Codes lernen
+├── arbeitszimmer-homekit.yaml     Arbeitszimmer-Box in Apple Home
 ├── lampen-homeassistant.yaml  Phase 2, Variante B: über Home Assistant
 ├── secrets.yaml.example       Vorlage für deine Zugangsdaten
 └── common/
     ├── basis.yaml             ESP32, WLAN, Logging, OTA (gemeinsam)
     ├── funk.yaml              CC1101 + Senden/Empfangen (gemeinsam)
+    ├── homekit.yaml           Apple-Home-Anbindung (gemeinsam)
     └── lampen.yaml            Lampen-Logik (Codes senden)
 ```

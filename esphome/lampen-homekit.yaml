@@ -1,10 +1,13 @@
 # ─────────────────────────────────────────────────────────────
-# PHASE 2 (Variante A, empfohlen): Direkt in Apple Home
+# SCHLAFZIMMER – PHASE 2 (Variante A, empfohlen): Direkt in Apple Home
+# Das ist die erste Box (läuft seit 04.12.2026). Name "lampen-funk"
+# bitte NICHT ändern, sonst findet ESPHome die Box für Updates nicht
+# mehr und Apple Home muss neu gekoppelt werden.
 # Der ESP32 meldet sich selbst als HomeKit-Gerät an. Kein Server,
 # kein Home Assistant nötig.
 # Nutzt die Community-Komponente HAP-ESPHome:
 #   https://github.com/rednblkx/HAP-ESPHome
-# Anleitung: README, Abschnitt "Phase 2".
+# Anleitung: README, Abschnitte "Phase 2" und "Mehrere Zimmer".
 # ─────────────────────────────────────────────────────────────
 
 substitutions:
@@ -39,37 +42,8 @@ packages:
   basis: !include common/basis.yaml
   funk: !include common/funk.yaml
   lampen: !include common/lampen.yaml
+  homekit: !include common/homekit.yaml
 
-# Zusätzliche ESP-IDF-Optionen, die HAP-ESPHome braucht
-esp32:
-  framework:
-    type: esp-idf
-    sdkconfig_options:
-      CONFIG_COMPILER_OPTIMIZATION_SIZE: y
-      CONFIG_LWIP_MAX_SOCKETS: "16"
-      CONFIG_MBEDTLS_HKDF_C: y
-
-external_components:
-  - source: github://rednblkx/HAP-ESPHome@main
-    refresh: 1d
-
+# Eigener HomeKit-Code dieser Box (aus secrets.yaml)
 homekit_base:
   setup_code: !secret homekit_setup_code
-  meta:
-    name: "${friendly_name}"
-    manufacturer: "DIY"
-    model: "ESP32 + CC1101"
-
-homekit:
-  light:
-    - id: lampe_1
-
-button:
-  # Löscht alle HomeKit-Kopplungen (z. B. wenn du neu koppeln musst).
-  # Erreichbar über die Weboberfläche http://lampen-funk.local
-  - platform: homekit_base
-    factory_reset:
-      name: "HomeKit-Kopplungen zurücksetzen"
-
-web_server:
-  port: 80

@@ -1,0 +1,24 @@
+# ─────────────────────────────────────────────────────────────
+# ARBEITSZIMMER – PHASE 1: Lernmodus für die zweite Box
+# Wie lampen-lernmodus.yaml, aber mit eigenem Gerätenamen, damit
+# sich die neue Box nicht mit der Schlafzimmer-Box ("lampen-funk")
+# im WLAN in die Quere kommt.
+# Log im Browser: http://arbeitszimmer-funk.local
+# Anleitung: README, Abschnitt "Mehrere Zimmer".
+# ─────────────────────────────────────────────────────────────
+
+substitutions:
+  name: arbeitszimmer-funk
+  friendly_name: "Arbeitszimmer Funk"
+  dump_protokolle: rc_switch
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+packages:
+  basis: !include common/basis.yaml
+  funk: !include common/funk.yaml
+
+web_server:
+  port: 80
